@@ -71,6 +71,7 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
   nbQuestionAffichees = signal<number>(0);
 
   nbThemeTotalByManche = signal<Map<ManchesEnum, number>>(new Map());
+  nbThemeAffiches = signal<number>(0);
   //computed(() => {
   //  if (this.mancheChoisie() === ManchesEnum.QUALIFS) {
   //    return 0;
@@ -117,6 +118,9 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
       }
       this.allQuestions().filter = JSON.stringify(this.filtre());
       this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
+      this.nbThemeAffiches.set(
+        new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size,
+      );
     });
   }
 
@@ -128,6 +132,9 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
           this.allQuestions().data = allQuestions;
           this.majNbQuestionsEtThemes();
           this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
+          this.nbThemeAffiches.set(
+            new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size,
+          );
         }),
       )
       .subscribe();
@@ -197,7 +204,7 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
         );
         this.nbThemeTotalByManche().set(
           ManchesEnum.DEFI,
-          (this.nbQuestionTotalesByManche().get(ManchesEnum.COMPET) ?? 0) / 6,
+          (this.nbQuestionTotalesByManche().get(ManchesEnum.DEFI) ?? 0) / 6,
         );
       }
     }
@@ -207,6 +214,9 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
     if (this.currentFiltreType() !== this.bloquageManche.get($event)) {
       this.mancheChoisie.set($event);
       this.allQuestions().filter = JSON.stringify(this.filtre());
+      this.nbThemeAffiches.set(
+        new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size,
+      );
       this.arreterMusique();
     }
   }
@@ -295,6 +305,9 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
             this.allQuestions().data = questionUpdated;
             this.allQuestions().filter = JSON.stringify(this.filtre());
             this.majNbQuestionsEtThemes();
+            this.nbThemeAffiches.set(
+              new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size,
+            );
           }
         }),
       )
@@ -320,6 +333,9 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
             this.allQuestions().filter = JSON.stringify(this.filtre());
             this.majNbQuestionsEtThemes();
             this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
+            this.nbThemeAffiches.set(
+              new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size,
+            );
           }
         }),
       )
@@ -344,6 +360,9 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
             this.allQuestions().filter = JSON.stringify(this.filtre());
             this.majNbQuestionsEtThemes();
             this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
+            this.nbThemeAffiches.set(
+              new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size,
+            );
           }
         }),
       )
