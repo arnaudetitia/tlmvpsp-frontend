@@ -67,6 +67,17 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
     return [...newDisplayedColumn, 'actions'];
   });
 
+  nbQuestionTotalesByManche = signal<Map<ManchesEnum, number>>(new Map());
+  nbQuestionAffichees = signal<number>(0);
+
+  nbThemeTotalByManche = signal<Map<ManchesEnum, number>>(new Map());
+  //computed(() => {
+  //  if (this.mancheChoisie() === ManchesEnum.QUALIFS) {
+  //    return 0;
+  //  }
+  //  return new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size;
+  //});
+
   currentFiltreType = signal<FiltreQuestionType | null>(null);
   currentFiltreThemeType = signal<TypeThemeEnum | null>(null);
   filterPartie = signal<Partie | null>(null);
@@ -105,6 +116,7 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
         this.mancheChoisie.set(ManchesEnum.QUALIFS);
       }
       this.allQuestions().filter = JSON.stringify(this.filtre());
+      this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
     });
   }
 
@@ -114,6 +126,8 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
       .pipe(
         tap((allQuestions) => {
           this.allQuestions().data = allQuestions;
+          this.majNbQuestionsEtThemes();
+          this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
         }),
       )
       .subscribe();
@@ -166,6 +180,27 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
       );
     };
     this.allQuestions().filter = JSON.stringify(this.filtre());
+  }
+
+  majNbQuestionsEtThemes() {
+    for (const manche of [ManchesEnum.QUALIFS, ManchesEnum.COMPET, ManchesEnum.DEFI]) {
+      this.nbQuestionTotalesByManche.update((map) =>
+        map.set(
+          manche,
+          this.allQuestions().data.filter((question) => question.mancheQuestion === manche).length,
+        ),
+      );
+      if (manche !== ManchesEnum.QUALIFS) {
+        this.nbThemeTotalByManche().set(
+          ManchesEnum.COMPET,
+          (this.nbQuestionTotalesByManche().get(ManchesEnum.COMPET) ?? 0) / 12,
+        );
+        this.nbThemeTotalByManche().set(
+          ManchesEnum.DEFI,
+          (this.nbQuestionTotalesByManche().get(ManchesEnum.COMPET) ?? 0) / 6,
+        );
+      }
+    }
   }
 
   setMancheChoisie($event: ManchesEnum) {
@@ -259,6 +294,7 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
           if (questionUpdated) {
             this.allQuestions().data = questionUpdated;
             this.allQuestions().filter = JSON.stringify(this.filtre());
+            this.majNbQuestionsEtThemes();
           }
         }),
       )
@@ -282,6 +318,8 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
           if (questionUpdated) {
             this.allQuestions().data = questionUpdated;
             this.allQuestions().filter = JSON.stringify(this.filtre());
+            this.majNbQuestionsEtThemes();
+            this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
           }
         }),
       )
@@ -304,6 +342,8 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
           if (questions) {
             this.allQuestions().data = questions;
             this.allQuestions().filter = JSON.stringify(this.filtre());
+            this.majNbQuestionsEtThemes();
+            this.nbQuestionAffichees.set(this.allQuestions().filteredData.length);
           }
         }),
       )
