@@ -72,12 +72,6 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
 
   nbThemeTotalByManche = signal<Map<ManchesEnum, number>>(new Map());
   nbThemeAffiches = signal<number>(0);
-  //computed(() => {
-  //  if (this.mancheChoisie() === ManchesEnum.QUALIFS) {
-  //    return 0;
-  //  }
-  //  return new Set(this.allQuestions().filteredData.map((question) => question.idTheme)).size;
-  //});
 
   currentFiltreType = signal<FiltreQuestionType | null>(null);
   currentFiltreThemeType = signal<TypeThemeEnum | null>(null);
@@ -170,13 +164,15 @@ export class GestionQuestionsComponent implements OnInit, OnDestroy {
             question.musiqueQuestion === null || question.musiqueReponse === null;
         }
       }
-      const textFilter = filtreParsed.texte;
+      const textFilter = filtreParsed.texte.toLocaleLowerCase();
       let questionContainsTexte = true;
       if (textFilter) {
-        questionContainsTexte = question.question.includes(textFilter);
-        questionContainsTexte = questionContainsTexte || question.bonneReponse.includes(textFilter);
+        questionContainsTexte = question.question.toLocaleLowerCase().includes(textFilter);
         questionContainsTexte =
-          questionContainsTexte || question.mauvaisesReponses.some((mr) => mr.includes(textFilter));
+          questionContainsTexte || question.bonneReponse.toLocaleLowerCase().includes(textFilter);
+        questionContainsTexte =
+          questionContainsTexte ||
+          question.mauvaisesReponses.some((mr) => mr.toLocaleLowerCase().includes(textFilter));
       }
       return (
         question.mancheQuestion === filtreParsed.manche &&
