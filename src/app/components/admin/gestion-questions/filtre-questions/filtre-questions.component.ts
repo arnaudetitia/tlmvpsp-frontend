@@ -8,10 +8,19 @@ import { combineLatest, tap } from 'rxjs';
 import { MatInputModule } from '@angular/material/input';
 import { TypeThemeEnum } from '../../../../models/enums/type-theme.enum';
 import { MatIconModule } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { MatIconButton } from '@angular/material/button';
 
 @Component({
   selector: 'filtre-questions',
-  imports: [MatSelectModule, MatOptionModule, MatInputModule, MatIconModule],
+  imports: [
+    MatSelectModule,
+    MatOptionModule,
+    MatInputModule,
+    MatIconModule,
+    MatIconButton,
+    FormsModule,
+  ],
   templateUrl: './filtre-questions.component.html',
   styleUrl: './filtre-questions.component.scss',
 })
@@ -27,11 +36,17 @@ export class FiltreQuestionsComponent implements OnInit {
   ) as string[];
 
   currentFiltreType = signal<FiltreQuestionType | null>(null);
+  currentFiltreTypeLabel = signal<string | null>(null);
   currentTypeThemeType = signal<TypeThemeEnum | null>(null);
 
   allParties = signal<Partie[]>([]);
   allThemesCompet = signal<ThemeCompet[]>([]);
   allThemesDefi = signal<ThemeDefi[]>([]);
+
+  selectedPartie = signal<Partie | null>(null);
+  typeThemeFilter = signal<string | null>(null);
+  themeIdFilter = signal<number | null>(null);
+  musiqueFilter = signal<boolean | null>(null);
 
   themesDisplayed = computed(() => {
     switch (this.currentTypeThemeType()) {
@@ -46,7 +61,6 @@ export class FiltreQuestionsComponent implements OnInit {
 
   @Output() onFiltreTypeChange = new EventEmitter<FiltreQuestionType | null>();
   @Output() onFiltreThemeTypeChange = new EventEmitter<TypeThemeEnum | null>();
-  @Output() onResetFilter = new EventEmitter<void>();
   @Output() onFiltreValueChange = new EventEmitter<{
     typeFiltre: FiltreQuestionType;
     value: Partie | number | boolean | string | null;
@@ -77,6 +91,7 @@ export class FiltreQuestionsComponent implements OnInit {
 
   registerFilterType(value: string) {
     this.currentFiltreType.set(FiltreQuestionType[value as keyof typeof FiltreQuestionType]);
+    this.currentFiltreTypeLabel.set(value);
     if (this.currentFiltreType() !== FiltreQuestionType.THEME) {
       this.currentTypeThemeType.set(null);
     }
@@ -117,5 +132,16 @@ export class FiltreQuestionsComponent implements OnInit {
         });
         break;
     }
+  }
+
+  resetFilter() {
+    this.currentFiltreType.set(null);
+    this.currentFiltreTypeLabel.set(null);
+    this.currentTypeThemeType.set(null);
+    this.selectedPartie.set(null);
+    this.typeThemeFilter.set(null);
+    this.themeIdFilter.set(null);
+    this.musiqueFilter.set(null);
+    this.onFiltreValueChange.emit({} as { typeFiltre: FiltreQuestionType; value: any });
   }
 }

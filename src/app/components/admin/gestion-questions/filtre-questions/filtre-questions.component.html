@@ -1,6 +1,9 @@
 <div class="filtre-question-container">
   <mat-form-field class="filtre-type-selector">
-    <mat-select (selectionChange)="registerFilterType($event.value)">
+    <mat-select
+      [ngModel]="currentFiltreTypeLabel()"
+      (selectionChange)="registerFilterType($event.value)"
+    >
       @for (label of FiltreQuestionTypeLabels; track label) {
         <mat-option [value]="label">{{ label }}</mat-option>
       }
@@ -9,7 +12,7 @@
   @switch (currentFiltreType()) {
     @case (FiltreQuestionType.PARTIE) {
       <mat-form-field>
-        <mat-select (selectionChange)="onFilterValueChange($event)">
+        <mat-select [ngModel]="selectedPartie()" (selectionChange)="onFilterValueChange($event)">
           @for (partie of allParties(); track partie) {
             <mat-option [value]="partie">{{ partie.nomPartie }}</mat-option>
           }
@@ -18,14 +21,17 @@
     }
     @case (FiltreQuestionType.THEME) {
       <mat-form-field class="filtre-type-theme-selector">
-        <mat-select (selectionChange)="registerFilterThemeType($event.value)">
+        <mat-select
+          [ngModel]="typeThemeFilter()"
+          (selectionChange)="registerFilterThemeType($event.value)"
+        >
           @for (label of TypeThemeLabels; track label) {
             <mat-option [value]="label">{{ label }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
       <mat-form-field>
-        <mat-select (selectionChange)="onFilterValueChange($event)">
+        <mat-select [ngModel]="themeIdFilter()" (selectionChange)="onFilterValueChange($event)">
           @for (theme of themesDisplayed(); track theme) {
             <mat-option [value]="theme.id">{{ theme.libelle }}</mat-option>
           }
@@ -34,7 +40,7 @@
     }
     @case (FiltreQuestionType.MUSIQUE) {
       <mat-form-field>
-        <mat-select (selectionChange)="onFilterValueChange($event)">
+        <mat-select [ngModel]="musiqueFilter()" (selectionChange)="onFilterValueChange($event)">
           <mat-option [value]="false">Sans muqsiue</mat-option>
           <mat-option [value]="true">Avec muqsiue</mat-option>
         </mat-select>
@@ -49,5 +55,10 @@
         />
       </mat-form-field>
     }
+  }
+  @if (currentFiltreType() !== null) {
+    <button matIconButton (click)="resetFilter()" matTooltip="Réinitialiser le filtre">
+      <mat-icon>block</mat-icon>
+    </button>
   }
 </div>
